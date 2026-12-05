@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<script>
+
+const DEFAULT_GOLD_PRICE = 20000000; // اینجا قیمت پیش فرض هر گرم طلا را تغییر بده
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Market</title>
+
+
+
+<!-- فونت‌های لوکال -->
+<style>
+@font-face {
+  font-family: 'Lalezar';
+  font-style: normal;
+  font-weight: 400;
+  src: url('fonts/Lalezar-Regular.woff2') format('woff2'),
+       url('fonts/Lalezar-Regular.woff') format('woff'),
+       url('fonts/Lalezar-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  src: url('fonts/Vazirmatn-Regular.woff2') format('woff2'),
+       url('fonts/Vazirmatn-Regular.woff') format('woff'),
+       url('fonts/Vazirmatn-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  src: url('fonts/Vazirmatn-Bold.woff2') format('woff2'),
+       url('fonts/Vazirmatn-Bold.woff') format('woff'),
+       url('fonts/Vazirmatn-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 900;
+  src: url('fonts/Vazirmatn-Black.woff2') format('woff2'),
+       url('fonts/Vazirmatn-Black.woff') format('woff'),
+       url('fonts/Vazirmatn-Black.ttf') format('truetype');
+}
+body {font-family: Vazirmatn, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;}
+h1 {font-family: Lalezar, Vazirmatn, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;}
+</style>
+
+<style>
+body{margin:0;font-family:"Vazirmatn",sans-serif;background:radial-gradient(circle at top,#4a4a4a 0%,#2a2a2a 40%,#151515 70%,#0a0a0a 100%);color:gold;overflow-x:hidden;}
+body::before{content:"";position:fixed;inset:0;box-shadow: inset 0 0 220px rgba(0,0,0,0.75);pointer-events:none;}
+.frame{border:4px solid rgba(255,215,0,0.6);margin:20px;border-radius:18px;box-shadow:0 0 35px rgba(255,215,0,0.35);}
+#inputPage{height:100vh;display:flex;justify-content:center;align-items:center;flex-direction:column;}
+.inputBox{background:linear-gradient(145deg,#ffd700,#b8860b);padding:45px;border-radius:20px;text-align:center;color:black;box-shadow:0 0 30px rgba(255,215,0,0.6);width:500px;}
+#goldPriceNotice{font-size:20px;margin-bottom:20px;}
+.menu-container{margin-top:25px;width:100%;}
+.menu-select{width:100%;padding:16px;font-size:22px;border-radius:10px;border:3px solid #000;background:#fff;color:#000;text-align:center;font-weight:bold;}
+button{margin-top:22px;padding:14px 45px;font-size:26px;background:black;color:gold;border:none;border-radius:14px;cursor:pointer;width:100%;}
+#listPage{display:none;}
+.header{text-align:center;padding:30px 40px 20px 40px;}
+.header h1{font-family:"Lalezar";font-size:96px;margin:0;background:linear-gradient(45deg,#fff3b0,#ffd700,#b8860b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.header div{font-size:32px;margin-top:10px;font-weight:700;}
+#gramPriceDisplay{font-size:28px;margin-top:10px;font-weight:700;}
+.separator{width:80%;height:2px;background:linear-gradient(to left, transparent, gold, transparent);margin:15px auto 40px auto;border-radius:2px;}
+.container{display:grid;grid-template-columns:repeat(2,1fr);gap:50px 80px;padding:0 60px 60px 60px;max-width:1200px;margin:auto;}
+.card{text-align:center;}
+.label{display:inline-block;padding:10px 28px;border-radius:14px;margin-bottom:10px;font-weight:bold;font-size:36px;background:linear-gradient(145deg,#fff3b0,#ffd700,#b8860b);color:black;}
+.price{font-weight:900;font-size:55px;padding:26px 0;border-radius:18px;background:linear-gradient(145deg,#fff3b0,#ffd700,#caa400,#b8860b);color:black;box-shadow:0 10px 22px rgba(0,0,0,0.7),inset 0 4px 8px rgba(255,255,255,0.6),inset 0 -6px 10px rgba(0,0,0,0.5);}
+.card-full-width{grid-column:1/-1;text-align:center;margin-top:30px;}
+.card-full-width .label{font-size:48px;padding:15px 50px;margin-bottom:20px;}
+.card-full-width .price{font-size:75px;padding:40px 0;max-width:800px;margin:0 auto;}
+.promotion-box{background:linear-gradient(135deg,rgba(0,0,0,0.7),rgba(0,0,0,0.5));border:2px solid rgba(255,215,0,0.5);border-radius:25px;margin:30px auto 25px auto;padding:25px 30px;max-width:700px;text-align:center;backdrop-filter:blur(10px);box-shadow:0 10px 25px rgba(0,0,0,0.3),inset 0 1px 1px rgba(255,255,255,0.1);}
+.promotion-text{color:#ffd700;font-size:20px;line-height:2;margin-bottom:15px;}
+.promotion-text span{display:inline-block;margin:0 5px;}
+.promo-icon{font-size:24px;margin-left:8px;}
+.location-text{color:#ffecb3;font-size:18px;margin:15px 0;padding:10px;border-top:1px dashed rgba(255,215,0,0.4);border-bottom:1px dashed rgba(255,215,0,0.4);}
+.contact-info{margin-top:15px;}
+.contact-item{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,215,0,0.15);padding:10px 20px;border-radius:50px;margin:8px 10px;transition:all 0.3s ease;cursor:pointer;}
+.contact-item:hover{background:rgba(255,215,0,0.3);transform:scale(1.02);}
+.contact-label{color:#ffd700;font-weight:bold;font-size:22px;} /* فونت بزرگتر */
+.contact-value{color:#fff;font-size:22px;direction:ltr;display:inline-block;font-weight:500;} /* فونت بزرگتر */
+.channel-link{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#ffd700,#ffb347);color:#1a1a2e;text-decoration:none;font-weight:900;font-size:22px;padding:14px 35px;border-radius:60px;margin:10px 0 5px 0;transition:all 0.3s ease;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.channel-link:hover{transform:scale(1.03);box-shadow:0 8px 25px rgba(0,0,0,0.4);background:linear-gradient(135deg,#ffed4a,#ffb347);}
+.channel-icon{font-size:28px;}
+.back-button-container{text-align:center;margin:30px auto 50px auto;padding:0 20px;}
+.back-btn{background:linear-gradient(135deg,#ffd700,#ffb347,#ff8c00);color:#1a1a2e;font-size:24px;font-weight:900;padding:18px 55px;border:none;border-radius:60px;cursor:pointer;transition:all 0.3s ease;box-shadow:0 10px 25px rgba(0,0,0,0.4),0 0 15px rgba(255,215,0,0.5);letter-spacing:1px;display:inline-flex;align-items:center;justify-content:center;gap:15px;width:auto;min-width:260px;}
+.back-btn:hover{background:linear-gradient(135deg,#ffed4a,#ffb347,#ff9f00);transform:scale(1.05);box-shadow:0 15px 35px rgba(0,0,0,0.5),0 0 25px rgba(255,215,0,0.8);}
+.back-btn:active{transform:scale(0.98);}
+.back-icon{font-size:28px;display:inline-block;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.2));}
+.back-text{font-size:24px;font-weight:900;text-shadow:0 1px 1px rgba(255,255,255,0.5);}
+@media (max-width:768px){
+
+  .frame{
+    margin:8px;
+  }
+
+  .inputBox{
+    width:auto;
+    max-width:95%;
+    padding:25px;
+  }
+
+  #goldPriceNotice{
+    font-size:18px;
+    line-height:1.8;
+  }
+
+  .menu-select{
+    font-size:18px;
+    padding:14px;
+  }
+
+  button{
+    font-size:22px;
+    padding:14px;
+  }
+
+  .header{
+    padding:20px 10px;
+  }
+
+  .header h1{
+    font-size:52px;
+  }
+
+  #pageTitle{
+    font-size:22px;
+  }
+
+  #gramPriceDisplay{
+    font-size:20px;
+    line-height:1.7;
+  }
+
+  .container{
+    display:block;
+    padding:0 10px 30px;
+  }
+
+  .card-full-width{
+    margin-top:15px;
+  }
+
+  .card-full-width .label{
+    font-size:30px;
+    padding:12px 20px;
+  }
+
+  .card-full-width .price{
+    font-size:42px;
+    padding:25px 10px;
+    max-width:100%;
+  }
+  
+  .promotion-box{
+    margin:20px 15px;
+    padding:20px;
+  }
+  
+  .promotion-text{
+    font-size:16px;
+    line-height:1.8;
+  }
+  
+  .channel-link{
+    font-size:18px;
+    padding:10px 25px;
+  }
+  
+  .channel-icon{
+    font-size:22px;
+  }
+  
+  .contact-item{
+    padding:8px 15px;
+    margin:5px 8px;
+  }
+  
+  .contact-label, .contact-value{
+    font-size:18px; /* ریسپانسیو */
+  }
+  
+  .location-text{
+    font-size:14px;
+  }
+  
+  .back-btn{
+    font-size:20px;
+    padding:14px 40px;
+    min-width:220px;
+  }
+  
+  .back-icon{
+    font-size:24px;
+  }
+  
+  .back-text{
+    font-size:20px;
+  }
+  
+  .back-button-container{
+    margin:30px auto 40px auto;
+  }
+}
+
+@media (max-width:480px){
+
+  .header h1{
+    font-size:42px;
+  }
+
+  #pageTitle{
+    font-size:18px;
+  }
+
+  #gramPriceDisplay{
+    font-size:16px;
+  }
+
+  .card-full-width .label{
+    font-size:24px;
+  }
+
+  .card-full-width .price{
+    font-size:32px;
+  }
+
+  .inputBox{
+    padding:18px;
+  }
+
+  .menu-select{
+    font-size:16px;
+  }
+
+  button{
+    font-size:20px;
+  }
+  
+  .promotion-text{
+    font-size:14px;
+  }
+  
+  .channel-link{
+    font-size:16px;
+    padding:8px 20px;
+  }
+  
+  .channel-icon{
+    font-size:18px;
+  }
+  
+  .contact-item{
+    display:flex;
+    margin:8px auto;
+    width:fit-content;
+  }
+  
+  .contact-label, .contact-value{
+    font-size:16px;
+  }
+  
+  .back-btn{
+    font-size:18px;
+    padding:12px 30px;
+    min-width:200px;
+    gap:10px;
+  }
+  
+  .back-icon{
+    font-size:20px;
+  }
+  
+  .back-text{
+    font-size:18px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+<div class="frame">
+<div id="inputPage">
+  <div class="inputBox">
+    <div id="goldPriceNotice"></div>
+
+    <!-- انتخاب نوع محصول -->
+    <div class="menu-container">
+      <select id="priceType" class="menu-select">
+        <option value="gold">طلای آب شده</option>
+        <option value="coin">سکه پارسیان</option>
+      </select>
+    </div>
+
+    <!-- انتخاب وزن طلای آب شده -->
+    <div class="menu-container">
+      <select id="goldWeight" class="menu-select">
+        <option value="30">۳۰ سوت</option>
+        <option value="50">۵۰ سوت</option>
+        <option value="100">۱۰۰ سوت</option>
+        <option value="150">۱۵۰ سوت</option>
+        <option value="200">۲۰۰ سوت</option>
+        <option value="250">۲۵۰ سوت</option>
+        <option value="300">۳۰۰ سوت</option>
+        <option value="350">۳۵۰ سوت</option>
+        <option value="400">۴۰۰ سوت</option>
+        <option value="450">۴۵۰ سوت</option>
+        <option value="500">۵۰۰ سوت</option>
+        <option value="550">۵۵۰ سوت</option>
+        <option value="600">۶۰۰ سوت</option>
+        <option value="650">۶۵۰ سوت</option>
+        <option value="700">۷۰۰ سوت</option>
+        <option value="750">۷۵۰ سوت</option>
+        <option value="800">۸۰۰ سوت</option>
+        <option value="850">۸۵۰ سوت</option>
+        <option value="900">۹۰۰ سوت</option>
+        <option value="950">۹۵۰ سوت</option>
+        <option value="1000">۱ گرم</option>
+      </select>
+    </div>
+
+    <!-- انتخاب وزن سکه پارسیان -->
+    <div class="menu-container">
+      <select id="coinWeight" class="menu-select" style="display:none;">
+        <option value="30">۳۰ سوت</option>
+        <option value="50">۵۰ سوت</option>
+        <option value="100">۱۰۰ سوت</option>
+        <option value="150">۱۵۰ سوت</option>
+        <option value="200">۲۰۰ سوت</option>
+        <option value="250">۲۵۰ سوت</option>
+        <option value="300">۳۰۰ سوت</option>
+        <option value="350">۳۵۰ سوت</option>
+        <option value="400">۴۰۰ سوت</option>
+        <option value="450">۴۵۰ سوت</option>
+        <option value="500">۵۰۰ سوت</option>
+        <option value="550">۵۵۰ سوت</option>
+        <option value="600">۶۰۰ سوت</option>
+        <option value="650">۶۵۰ سوت</option>
+        <option value="700">۷۰۰ سوت</option>
+        <option value="750">۷۵۰ سوت</option>
+        <option value="800">۸۰۰ سوت</option>
+        <option value="850">۸۵۰ سوت</option>
+        <option value="900">۹۰۰ سوت</option>
+        <option value="950">۹۵۰ سوت</option>
+        <option value="1000">۱ گرم</option>
+        <option value="1500">یک و نیم گرم</option>
+        <option value="2000">دو گرم</option>
+        <option value="2500">دو و نیم گرم</option>
+      </select>
+    </div>
+
+    <button onclick="startCalc()">محاسبه</button>
+  </div>
+</div>
+
+<div id="listPage">
+  <div class="header">
+    <h1>Gold Market</h1>
+    <div id="pageTitle"></div>
+    <div id="gramPriceDisplay"></div>
+  </div>
+  <div class="separator"></div>
+  <div class="container" id="priceContainer"></div>
+  
+  <!-- باکس تبلیغات و اطلاعات تماس -->
+  <div class="promotion-box">
+    <div class="promotion-text">
+      <span class="promo-icon">✨</span> خرید و فروش طلای آبشده <span class="promo-icon">💎</span><br>
+      <span class="promo-icon">🌟</span> سکه پارسیان و بانکی <span class="promo-icon">🏦</span><br>
+      <span class="promo-icon">💥</span> طلای نو و بدون اجرت <span class="promo-icon">✨</span>
+    </div>
+    <div class="location-text">
+      📍 آدرس: قم . پاساژ کویتی ها . طبقه همکف . پلاک ۱۱۹
+    </div>
+    <div class="contact-info">
+      <div class="contact-item" onclick="window.open('https://eitaa.com/Saeed_faridi', '_blank')">
+        <span class="contact-label">📜 ادمین:</span>
+        <span class="contact-value">@Saeed_faridi</span>
+      </div>
+      <div class="contact-item" onclick="window.location.href='tel:09125517727'">
+        <span class="contact-label">📞 تماس:</span>
+        <span class="contact-value">۰۹۱۲۵۵۱۷۷۲۷</span>
+      </div>
+    </div>
+    <a href="https://eitaa.com/Goldmarket1404" target="_blank" class="channel-link">
+      <span class="channel-icon">🇮🇷</span>
+      <span>برای عضویت در کانال ایتای گلدمارکت کلیک کنید</span>
+      <span class="channel-icon">📢</span>
+    </a>
+  </div>
+  
+  <div class="back-button-container">
+    <button class="back-btn" onclick="goBack()">
+      <span class="back-icon">🏠</span>
+      <span class="back-text">بازگشت به صفحه اصلی</span>
+    </button>
+  </div>
+</div>
+</div>
+
+<script>
+function toPersian(num){
+    return num.toString().replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+function updatePriceNotice(){
+  document.getElementById("goldPriceNotice").textContent =
+  "محاسبات بر اساس قیمت هر گرم طلا: " +
+  toPersian(DEFAULT_GOLD_PRICE.toLocaleString()) +
+  " تومان";
+}
+
+// مدیریت نمایش منوی وزن بسته به نوع محصول
+const priceTypeSelect = document.getElementById("priceType");
+const goldWeightSelect = document.getElementById("goldWeight");
+const coinWeightSelect = document.getElementById("coinWeight");
+
+priceTypeSelect.addEventListener("change", ()=>{
+  if(priceTypeSelect.value==="gold"){
+    goldWeightSelect.style.display="block";
+    coinWeightSelect.style.display="none";
+  } else {
+    goldWeightSelect.style.display="none";
+    coinWeightSelect.style.display="block";
+  }
+});
+
+// هزینه اضافی سکه
+function getExtraFee(soot){
+  if([30,50,70].includes(soot)) return 150000;
+  if([100,150].includes(soot)) return 200000;
+  if([200,250,300].includes(soot)) return 250000;
+  if([350,400,450,500].includes(soot)) return 300000;
+  if([550,600,650,700].includes(soot)) return 350000;
+  if([750,800,850,900,950].includes(soot)) return 400000;
+  if([1000].includes(soot)) return 500000;
+  if([1500].includes(soot)) return 600000;
+  if([2000].includes(soot)) return 750000;
+  if([2500].includes(soot)) return 800000;
+  return 800000;
+}
+
+function startCalc(){
+  const product = priceTypeSelect.value;
+  const selectedWeight = product==="gold" ? Number(goldWeightSelect.value) : Number(coinWeightSelect.value);
+  const container = document.getElementById("priceContainer");
+  const pageTitle = document.getElementById("pageTitle");
+  const gramDisplay = document.getElementById("gramPriceDisplay");
+  container.innerHTML = "";
+
+  pageTitle.textContent = product==="coin" ? "قیمت سکه پارسیان" : "قیمت طلای آب شده";
+  gramDisplay.textContent =
+    "قیمت بر اساس هر گرم طلا: " + toPersian(DEFAULT_GOLD_PRICE.toLocaleString()) + " تومان";
+
+  let cardLabel; // تعریف متغیر cardLabel
+
+  // اگر وزن بر 1000 بخش‌پذیر بود یا برابر 1500 و 2500 بود
+  if (selectedWeight === 1000 || selectedWeight === 1500 || selectedWeight === 2000 || selectedWeight === 2500) {
+    let gram = selectedWeight / 1000;
+    // حذف صفرهای اضافی (مثلاً 1.5 بماند نه 1.50)
+    let gramText = gram % 1 === 0 ? gram.toString() : gram.toString();
+    cardLabel = toPersian(gramText) + " گرم";
+  } else {
+    cardLabel = toPersian(selectedWeight) + " سوت";
+  }
+  
+  let price = (selectedWeight/1000)*DEFAULT_GOLD_PRICE;
+  if(product==="coin") price += getExtraFee(selectedWeight);
+
+  let card = `<div class="card-full-width"><div class="label">${cardLabel}</div>`;
+  card += `<div class="price">${toPersian(Math.round(price).toLocaleString())}</div></div>`;
+  container.innerHTML = card;
+
+  document.getElementById("inputPage").style.display="none";
+  document.getElementById("listPage").style.display="block";
+}
+
+// تابع بازگشت به صفحه اصلی
+function goBack(){
+  document.getElementById("inputPage").style.display="flex";
+  document.getElementById("listPage").style.display="none";
+}
+
+// بارگذاری اولیه
+window.addEventListener("load", ()=>{
+  updatePriceNotice();
+  priceTypeSelect.dispatchEvent(new Event('change'));
+});
+</script>
+</body>
+</html>
